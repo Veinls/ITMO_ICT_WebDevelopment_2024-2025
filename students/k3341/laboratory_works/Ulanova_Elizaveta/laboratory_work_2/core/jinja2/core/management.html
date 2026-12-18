@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block content %}
+    <section class="page-heading compact-heading">
+        <div>
+            <p class="eyebrow">УПРАВЛЕНИЕ</p>
+            <h1>Заявки<span class="heading-dot">.</span></h1>
+            <p class="page-lead">Бронирования участников экспедиций</p>
+        </div>
+        <a class="button button-outline" href="{{ url('sales') }}">Продажи по странам ↗</a>
+    </section>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>УЧАСТНИК</th>
+                    <th>ЭКСПЕДИЦИЯ</th>
+                    <th>УЧАСТНИКИ</th>
+                    <th>СТАТУС</th>
+                    <th>ДЕЙСТВИЕ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in reservations %}<tr><td class="table-title">{{ item.user }}</td><td>{{ item.expedition.title }}<small>{{ item.expedition.start_date.strftime("%d.%m.%Y") }}</small></td><td>{{ item.participants_count }}</td><td><span class="status status-{{ item.status }}">{{ item.get_status_display() }}</span></td><td>{% if item.status == "pending" and item.expedition.start_date > today %}<form method="post"
+                                                                                                                                                                                                                                                                                                                                                                                                                           action="{{ url('management_confirm', args=[item.pk]) }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="button-small">Подтвердить</button></form>{% else %}<span class="table-muted">—</span>{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="empty-table">Заявок пока нет.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

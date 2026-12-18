@@ -1,0 +1,2 @@
+{% extends "registry/base.html" %}{% block content %}<h1>Владельцы</h1>
+<p><a href="{% url 'owner_create' %}">Добавить владельца</a></p><ul>{% for owner in owners %}<li><a href="{% url 'owner_detail' owner.pk %}">{{ owner }}</a></li>{% empty %}<li>Владельцев пока нет</li>{% endfor %}</ul>{% endblock %}

@@ -1,0 +1,13 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+site/
+media/
+staticfiles/
+.idea/
+.DS_Store
+
+
+node_modules/
+.ruff_cache/

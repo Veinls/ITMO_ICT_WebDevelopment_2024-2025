@@ -1,0 +1,53 @@
+{% extends "core/base.html" %}
+{% block content %}
+    <section class="page-heading compact-heading">
+        <div>
+            <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+            <h1>Мои заявки<span class="heading-dot">.</span></h1>
+            <p class="page-lead">Все ваши бронирования в одном месте</p>
+        </div>
+        <a class="button button-outline" href="{{ url('home') }}">К экспедициям ↗</a>
+    </section>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ТУР</th>
+                    <th>ДАТЫ</th>
+                    <th>УЧАСТНИКИ</th>
+                    <th>СТОИМОСТЬ</th>
+                    <th>СТАТУС</th>
+                    <th>ДЕЙСТВИЯ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in reservations %}
+                    <tr>
+                        <td class="table-title">
+                            <a href="{{ url('expedition_detail', args=[item.expedition.slug]) }}">{{
+                                item.expedition.title }}</a><small>{{ item.expedition.country.name }}</small>
+                        </td>
+                        <td>
+                            {{ item.expedition.start_date.strftime("%d.%m.%Y") }}
+                            <br>
+                            <span class="table-muted">{{
+                            item.expedition.end_date.strftime("%d.%m.%Y") }}</span>
+                        </td>
+                        <td>{{ item.participants_count }}</td>
+                        <td class="table-price">{{ item.total_price }} ₽</td>
+                        <td><span class="status status-{{ item.status }}">{{ item.get_status_display() }}</span></td>
+                        <td class="table-actions">
+                            {% if item.status == "pending" and item.expedition.start_date > today %}<a href="{{ url('reservation_edit', args=[item.pk]) }}">Изменить</a><a href="{{ url('reservation_delete', args=[item.pk]) }}">Удалить</a>{% endif %}
+                            {% if item.status in ["pending", "confirmed"] and item.expedition.start_date > today %}<a href="{{ url('reservation_cancel', args=[item.pk]) }}">Отменить</a>{% endif %}
+                            {% if item.status == "confirmed" and item.expedition.end_date < today and not item.review %}<a href="{{ url('review_create', args=[item.pk]) }}">Оставить отзыв</a>{% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-table">Заявок пока нет. <a href="{{ url('home') }}">Посмотреть экспедиции</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

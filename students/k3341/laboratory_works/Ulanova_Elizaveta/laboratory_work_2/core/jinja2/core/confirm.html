@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block content %}
+    <section class="form-layout">
+        <div class="form-intro">
+            <a class="back-link" href="{{ url('account') }}">← К заявкам</a>
+            <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+            <h1>{{ title }}</h1>
+            <p class="page-lead">{{ item.expedition.title }}</p>
+        </div>
+        <form method="post" class="form-panel">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+            <p>Подтвердите действие для этой заявки.</p>
+            <div class="button-group">
+                <button type="submit">Подтвердить</button><a class="button button-outline"
+                                               href="{{ url('account') }}">Назад</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

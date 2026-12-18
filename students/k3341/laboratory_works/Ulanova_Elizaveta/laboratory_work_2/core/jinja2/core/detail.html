@@ -1,0 +1,96 @@
+{% extends "core/base.html" %}
+{% block title %}{{ expedition.title }} — NORTH ASCENT{% endblock %}
+{% block content %}
+    <a class="back-link" href="{{ url('home') }}">← Все экспедиции</a>
+    <section class="detail-heading">
+        <div>
+            <p class="eyebrow">{{ expedition.country.name|upper }} <span>/</span> ЭКСПЕДИЦИЯ</p>
+            <h1>{{ expedition.title }}<span class="heading-dot">.</span></h1>
+            <p class="page-lead">{{ expedition.agency.name }}</p>
+        </div>
+        <span class="detail-difficulty">Сложность {{ expedition.difficulty }}/5 · {{ expedition.get_difficulty_display()
+        }}</span>
+    </section>
+    <div class="detail-hero">
+        <img src="{{ static('core/images/' ~ expedition_photos[expedition.difficulty] ~ '.webp') }}"
+             alt="Горная экспедиция">
+    </div>
+    <div class="detail-layout">
+        <div class="detail-main">
+            <section class="detail-section">
+                <p class="eyebrow">МАРШРУТ</p>
+                <h2>Об экспедиции</h2>
+                <p class="detail-description">{{ expedition.description }}</p>
+            </section>
+            <section class="detail-section">
+                <p class="eyebrow">ИНФОРМАЦИЯ</p>
+                <h2>Детали поездки</h2>
+                <dl class="details-grid">
+                    <div>
+                        <dt>Страна</dt>
+                        <dd>
+                            {{ expedition.country.name }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Турагентство</dt>
+                        <dd>
+                            {{ expedition.agency.name }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Даты</dt>
+                        <dd>
+                            {{ expedition.start_date.strftime("%d.%m.%Y") }} — {{ expedition.end_date.strftime("%d.%m.%Y") }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Сложность</dt>
+                        <dd>
+                            {{ expedition.get_difficulty_display() }} · {{ expedition.difficulty }}/5
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+            <section class="detail-section reviews">
+                <div class="section-title-row">
+                    <div>
+                        <p class="eyebrow">ВПЕЧАТЛЕНИЯ УЧАСТНИКОВ</p>
+                        <h2>Отзывы</h2>
+                    </div>{% if eligible %}<a class="text-action"
+                                              href="{{ url('review_create', args=[eligible.pk]) }}">Оставить
+                        отзыв ↗</a>{% endif %}
+            </div>
+            {% for review in reviews %}
+                <article class="review">
+                    <div class="review-top">
+                        <strong>{{ review.reservation.user }}</strong><span class="review-rating">{{
+                            review.rating }} / 10</span>
+                </div>
+                <small>{{ review.expedition_start_date.strftime("%d.%m.%Y") }} — {{
+                review.expedition_end_date.strftime("%d.%m.%Y") }}</small>
+                <p>{{ review.text }}</p>
+            </article>{% else %}<p class="muted">Отзывов пока нет.</p>{% endfor %}
+    </section>
+</div>
+<aside class="booking-panel">
+    <p class="eyebrow">БРОНИРОВАНИЕ</p>
+    <div class="booking-price">{{ expedition.price }} ₽ <span>/ человек</span></div>
+    <div class="booking-row">
+        <span>Даты</span><strong>{{ expedition.start_date.strftime("%d.%m.%Y") }} — {{
+            expedition.end_date.strftime("%d.%m.%Y") }}</strong>
+</div>
+<div class="booking-row"><span>Свободно</span><strong>{{ expedition.available_places }} мест</strong></div>
+<div class="booking-terms">
+    <strong>Условия оплаты</strong>
+    <p>{{ expedition.payment_terms }}</p>
+</div>
+{% if active %}<p class="booking-note">Ваша заявка: {{ active.get_status_display() }}</p><a class="button button-full" href="{{ url('account') }}">Мои заявки</a>
+{% elif booking_open and expedition.available_places > 0 and request.user.is_authenticated %}<a class="button button-full"
+                                                                                                href="{{ url('reserve', args=[expedition.slug]) }}">Забронировать</a>
+{% elif booking_open and expedition.available_places > 0 %}<a class="button button-full"
+                                                              href="{{ url('login') }}?next={{ url('reserve', args=[expedition.slug]) }}">Войти для бронирования</a>
+{% else %}<p class="booking-note">Бронирование закрыто.</p>{% endif %}
+</aside>
+</div>
+{% endblock %}

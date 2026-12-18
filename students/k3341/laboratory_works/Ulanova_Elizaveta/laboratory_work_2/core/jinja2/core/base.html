@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#1e2926">
+        <title>{% block title %}NORTH ASCENT — горные экспедиции{% endblock %}</title>
+        <link rel="stylesheet" href="{{ static('core/style.css') }}">
+    </head>
+    <body>
+        <header class="header">
+            <nav class="container navigation" aria-label="Основная навигация">
+                <a class="brand" href="{{ url('home') }}"><span class="brand-mark" aria-hidden="true">N<span>A</span></span><span>NORTH ASCENT<small>Горные экспедиции</small></span></a>
+                <div class="navigation-links">
+                    <a href="{{ url('home') }}">Экспедиции</a>
+                    {% if request.user.is_authenticated %}
+                        <a href="{{ url('account') }}">Мои заявки</a>
+                        {% if request.user.is_staff %}
+                            <a href="{{ url('management') }}">Управление</a>
+                            <a href="{{ url('sales') }}">Продажи</a>
+                            <a href="{{ url('admin:index') }}">Админка</a>
+                        {% endif %}
+                        <form method="post" action="{{ url('logout') }}">
+                            <input type="hidden"
+                                   name="csrfmiddlewaretoken"
+                                   value="{{ csrf_token }}">
+                            <button type="submit" class="nav-button">Выйти</button>
+                        </form>
+                    {% else %}
+                        <a href="{{ url('login') }}">Войти</a>
+                        <a class="nav-join" href="{{ url('register') }}">Регистрация</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </header>
+        <main class="container main-content">
+            {% if messages %}{% for message in messages %}<p class="notice">{{ message }}</p>{% endfor %}{% endif %}
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="footer">
+            <div class="container footer-inner">
+                <span>NORTH ASCENT <span class="footer-divider">/</span> Горные
+                    экспедиции</span><a href="{{ url('home') }}">Каталог экспедиций ↑</a>
+            </div>
+        </footer>
+    </body>
+</html>

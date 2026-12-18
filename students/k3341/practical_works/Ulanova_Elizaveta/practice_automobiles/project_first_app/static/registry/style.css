@@ -1,0 +1,34 @@
+body {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 0 16px;
+  color: #23332c;
+  background: #f5f7f3;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+a {
+  color: #245c40;
+}
+
+input,
+select,
+button {
+  padding: 8px;
+  font: inherit;
+}
+
+button {
+  color: white;
+  background: #245c40;
+  border: 0;
+  cursor: pointer;
+}

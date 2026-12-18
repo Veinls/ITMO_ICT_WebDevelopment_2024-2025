@@ -1,0 +1,21 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Практика: автомобили</title>
+        <link rel="stylesheet" href="{% static 'registry/style.css' %}">
+    </head>
+    <body>
+        <nav>
+            <a href="{% url 'owners' %}">Владельцы</a>
+            <a href="{% url 'cars' %}">Автомобили</a>
+            <a href="{% url 'admin:index' %}">Администрирование</a>
+        </nav>
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+        <p>Используйте вымышленные личные сведения.</p>
+    </body>
+</html>

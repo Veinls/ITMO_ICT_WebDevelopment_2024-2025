@@ -1,0 +1,75 @@
+{% extends "core/base.html" %}
+{% block content %}
+    <section class="page-heading catalog-heading">
+        <div>
+            <p class="eyebrow">NORTH ASCENT <span>/</span> КАТАЛОГ</p>
+            <h1>Горные экспедиции<span class="heading-dot">.</span></h1>
+            <p class="page-lead">Маршруты для разных уровней подготовки</p>
+        </div>
+        <div class="heading-meta">
+            <span>КАТАЛОГ МАРШРУТОВ</span><strong>{{ page_obj.paginator.count
+                }}</strong><small>экспедиций найдено</small>
+                </div>
+                </section>
+                <form method="get" class="filters catalog-filters">
+                <label class="filter-search">
+                Поиск по названию<input name="q"
+                                        value="{{ request.GET.get('q', '') }}"
+                                        placeholder="Название экспедиции">
+                </label>
+                <label>
+                Страна<select name="country">
+                <option value="">Все страны</option>{% for country in countries %}<option value="{{ country.pk }}"
+                                                                                          {% if request.GET.get('country')==country.pk|string %}selected{% endif %}>{{ country.name }}</option>{% endfor %}
+                </select>
+                </label>
+                <label>
+                Статус<select name="state">
+                {% for value, label in [('upcoming', 'Предстоящие'), ('completed', 'Завершённые'),
+                ('all', 'Все')] %}<option value="{{ value }}"
+                                          {% if request.GET.get('state', 'upcoming' )==value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button type="submit">Найти <span aria-hidden="true">↗</span></button><a class="reset-link"
+                                                                             href="{{ url('home') }}">Сбросить</a>
+</form>
+<div class="section-caption"><span>ЭКСПЕДИЦИИ</span><span>{{ page_obj.paginator.count }} МАРШРУТОВ</span></div>
+<div class="cards">
+    {% for expedition in expeditions %}
+        <article class="card expedition-card">
+            <a class="card-photo"
+               href="{{ url('expedition_detail', args=[expedition.slug]) }}"
+               aria-label="Подробнее: {{ expedition.title }}">
+                <img src="{{ static('core/images/' ~ expedition_photos[expedition.difficulty] ~ '.webp') }}"
+                     alt="Горная экспедиция"
+                     loading="lazy">
+                <span class="photo-tag">{{ expedition.country.name }}</span>
+            </a>
+            <div class="card-content">
+                <div class="card-topline">
+                    <span>{{ expedition.country.name }}</span><span class="difficulty-label">{{
+                    expedition.get_difficulty_display() }} · {{ expedition.difficulty }}/5</span>
+                </div>
+                <h2><a href="{{ url('expedition_detail', args=[expedition.slug]) }}">{{ expedition.title }}</a></h2>
+                <div class="card-specs">
+                    <div>
+                        <small>ДАТЫ</small><span>{{ expedition.start_date.strftime("%d.%m.%Y") }} — {{
+                            expedition.end_date.strftime("%d.%m.%Y") }}</span>
+                </div>
+                <div><small>СВОБОДНО</small><span>{{ expedition.available_places }} мест</span></div>
+            </div>
+            <div class="card-bottom">
+                <div><small>СТОИМОСТЬ / ЧЕЛ.</small><strong>{{ expedition.price }} ₽</strong></div>
+                <a class="card-link"
+                   href="{{ url('expedition_detail', args=[expedition.slug]) }}">Подробнее <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
+        </article>
+    {% else %}
+        <div class="empty-state">
+            <h2>Экспедиции не найдены</h2>
+            <p>Попробуйте изменить параметры поиска.</p>
+            <a href="{{ url('home') }}">Сбросить фильтры</a>
+        </div>
+    {% endfor %}
+</div>
+{% include "core/pagination.html" %}
+{% endblock %}
