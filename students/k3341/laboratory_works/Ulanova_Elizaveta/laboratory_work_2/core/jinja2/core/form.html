@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block content %}
+    <section class="form-layout"><div class="form-intro"><a class="back-link" href="{{ url('home') }}">← К экспедициям</a><p class="eyebrow">NORTH ASCENT <span>/</span> ЛИЧНЫЙ КАБИНЕТ</p><h1>{{ title }}<span class="heading-dot">.</span></h1>
+{% if subtitle %}<p class="page-lead">{{ subtitle }}</p>{% endif %}</div>
+        <form method="post" class="form form-panel">
+            <input type="hidden"
+                   name="csrfmiddlewaretoken"
+                   value="{{ csrf_token }}">{{ form.non_field_errors() }}
+            {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text|replace('</li>', ' ')|striptags }}</small>{% endif %}{% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>{% endfor %}
+            <button type="submit" class="button-full">Сохранить</button>
+        </form>
+    </section>
+{% endblock %}

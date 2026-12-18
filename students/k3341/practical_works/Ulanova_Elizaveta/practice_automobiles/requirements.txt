@@ -1,0 +1,4 @@
+Django>=5.2,<5.3
+psycopg[binary]>=3.2,<4
+Jinja2>=3.1,<4
+mkdocs-material>=9,<10

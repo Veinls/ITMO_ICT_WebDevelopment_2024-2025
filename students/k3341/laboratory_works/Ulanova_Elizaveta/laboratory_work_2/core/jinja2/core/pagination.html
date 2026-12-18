@@ -1,0 +1,4 @@
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Страницы каталога"><span>СТРАНИЦА</span>{% for number in page_obj.paginator.page_range %}<a {% if number == page_obj.number %}aria-current="page"{% endif %}
+                                                                                                                                    href="?{{ querystring }}&page={{ number }}">{{ number }}</a>{% endfor %}</nav>
+{% endif %}

@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "scripts": {
+    "lint:css": "stylelint 'core/static/**/*.css' 'practice_automobiles/registry/static/**/*.css'",
+    "format:css": "prettier --write 'core/static/**/*.css' 'practice_automobiles/registry/static/**/*.css'",
+    "check:css": "prettier --check 'core/static/**/*.css' 'practice_automobiles/registry/static/**/*.css'"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "stylelint": "^16.23.1",
+    "stylelint-config-standard": "^39.0.0"
+  }
+}

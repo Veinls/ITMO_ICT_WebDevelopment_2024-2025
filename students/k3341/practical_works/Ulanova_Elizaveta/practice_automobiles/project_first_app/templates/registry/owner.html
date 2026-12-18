@@ -1,0 +1,3 @@
+{% extends "registry/base.html" %}{% block content %}<h1>{{ owner }}</h1>
+<p>Дата рождения: {{ owner.birth_date|default:"не указана" }}</p><p>Национальность: {{ owner.nationality }}</p><p>Адрес: {{ owner.home_address }}</p><p>Паспорт: {{ owner.passport_number }}</p><h2>Автомобили</h2>
+<ul>{% for ownership in owner.ownerships.all %}<li>{{ ownership.car }}: {{ ownership.start_date }} — {{ ownership.end_date|default:"по настоящее время" }}</li>{% empty %}<li>Нет записей</li>{% endfor %}</ul>{% endblock %}
