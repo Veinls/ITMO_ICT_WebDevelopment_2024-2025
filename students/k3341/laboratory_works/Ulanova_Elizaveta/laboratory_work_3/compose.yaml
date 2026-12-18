@@ -1,0 +1,73 @@
+name: boardgame_lab3
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-boardgame_club}
+      POSTGRES_USER: ${POSTGRES_USER:-boardgame}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-boardgame_local}
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - boardgame_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  web:
+    build: &project_build
+      context: .
+      additional_contexts:
+        practices: ../../../practical_works/Ulanova_Elizaveta/simple_drf_project
+        reports: ..
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-boardgame_club}
+      POSTGRES_USER: ${POSTGRES_USER:-boardgame}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-boardgame_local}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-demo-change-before-deploy}
+      DJANGO_DEBUG: "1"
+    ports:
+      - "127.0.0.1:8003:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  docs:
+    build: *project_build
+    command: ["mkdocs", "serve", "-f", "/reports/mkdocs.yml", "-a", "0.0.0.0:8000"]
+    environment:
+      DOCS_SITE_URL: http://127.0.0.1:8004/
+    ports:
+      - "127.0.0.1:8004:8000"
+  init_practices:
+    build: *project_build
+    command: ["python", "manage.py", "init_practice_databases"]
+    environment: &practice_environment
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-boardgame_club}
+      POSTGRES_USER: ${POSTGRES_USER:-boardgame}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-boardgame_local}
+    depends_on:
+      db:
+        condition: service_healthy
+  practice31:
+    build: *project_build
+    command: ["sh", "-c", "python practice_3_1/manage.py migrate && python practice_3_1/manage.py run_practice_3_1"]
+    environment: *practice_environment
+    depends_on:
+      init_practices:
+        condition: service_completed_successfully
+  warriors:
+    build: *project_build
+    command: ["sh", "-c", "python practice_3_2/manage.py migrate && python practice_3_2/manage.py seed_warriors && python practice_3_2/manage.py runserver 0.0.0.0:8000"]
+    environment: *practice_environment
+    ports:
+      - "127.0.0.1:8005:8000"
+    depends_on:
+      init_practices:
+        condition: service_completed_successfully
+volumes:
+  boardgame_pg:

@@ -1,0 +1,26 @@
+site_name: Веб-программирование — Уланова Елизавета, K3341
+site_description: Отчёты по лабораторным работам 1, 2 и 3
+site_url: !ENV [DOCS_SITE_URL, "https://veinls.github.io/ITMO_ICT_WebDevelopment_2024-2025/"]
+repo_url: https://github.com/Veinls/ITMO_ICT_WebDevelopment_2024-2025/tree/lab3
+edit_uri: ""
+docs_dir: reports
+site_dir: site
+hooks:
+  - docs_hooks.py
+theme:
+  name: material
+  language: ru
+nav:
+  - Главная: index.md
+  - ЛР1. Сокеты: lab1/index.md
+  - ЛР2. Django: lab2/index.md
+  - ЛР3. Django REST Framework:
+      - Отчёт: lab3/index.md
+      - Практика 3.1. Запросы ORM: lab3/practice31.md
+      - Практика 3.2. API воинов: lab3/practice32.md
+      - Модель данных: lab3/model.md
+      - Эндпоинты API: lab3/api.md
+      - Реализация: lab3/implementation.md
+markdown_extensions:
+  - tables
+  - fenced_code

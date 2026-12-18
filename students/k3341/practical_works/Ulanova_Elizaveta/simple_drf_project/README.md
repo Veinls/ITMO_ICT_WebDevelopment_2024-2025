@@ -19,6 +19,6 @@ docker compose up --build -d
 docker compose -f ../../../laboratory_works/Ulanova_Elizaveta/laboratory_work_3/compose.yaml up --build -d
 ```
 
-API воинов: http://127.0.0.1:8005/api/. Отчёты: http://127.0.0.1:8004/practice31/ и http://127.0.0.1:8004/practice32/.
+API воинов: http://127.0.0.1:8005/api/. Отчёты: http://127.0.0.1:8004/lab3/practice31/ и http://127.0.0.1:8004/lab3/practice32/.
 
 Для локального запуска используйте `python practice_3_1/manage.py ...` и `python practice_3_2/manage.py ...`. Настройки читают `.env` этой папки, затем `.env` лабораторной как запасной вариант. Линтеры и тесты обеих практик включены в `make check` из папки лабораторной.

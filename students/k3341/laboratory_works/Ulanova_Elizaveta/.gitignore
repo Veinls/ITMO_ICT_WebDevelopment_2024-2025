@@ -1,0 +1,6 @@
+site/
+reports/lab1/
+reports/lab2/
+reports/lab3/
+__pycache__/
+*.py[cod]
