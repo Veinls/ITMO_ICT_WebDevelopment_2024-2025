@@ -1,5 +1,8 @@
 Django>=5.2,<5.3
 djangorestframework>=3.16,<3.17
+django-cors-headers>=4.7,<5
+drf-spectacular>=0.28,<0.30
+drf-spectacular-sidecar>=2025.1
 djoser>=2.3,<2.4
 psycopg[binary]>=3.2,<4
 python-dotenv>=1,<2

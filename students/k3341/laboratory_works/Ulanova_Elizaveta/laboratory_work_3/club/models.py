@@ -74,6 +74,14 @@ class Meeting(models.Model):
         COMPLETED = "completed", "Завершена"
         CANCELLED = "cancelled", "Отменена"
 
+    class Approval(models.TextChoices):
+        PENDING = "pending", "На рассмотрении"
+        APPROVED = "approved", "Подтверждена"
+        REJECTED = "rejected", "Отклонена"
+
+    approval_status = models.CharField(
+        max_length=20, choices=Approval.choices, default=Approval.PENDING
+    )
     game = models.ForeignKey(BoardGame, on_delete=models.PROTECT, related_name="meetings")
     venue = models.ForeignKey(Venue, on_delete=models.PROTECT, related_name="meetings")
     organizer = models.ForeignKey(
@@ -92,6 +100,16 @@ class Meeting(models.Model):
         ]
 
     def clean(self):
+        if (
+            self.game_id
+            and self.capacity is not None
+            and not (self.game.min_players <= self.capacity <= self.game.max_players)
+        ):
+            raise ValidationError(
+                {
+                    "capacity": f"Для этой игры допустимо от {self.game.min_players} до {self.game.max_players} игроков."
+                }
+            )
         if self.venue_id and self.capacity > self.venue.capacity:
             raise ValidationError({"capacity": "Лимит встречи превышает вместимость площадки."})
         if self.pk:

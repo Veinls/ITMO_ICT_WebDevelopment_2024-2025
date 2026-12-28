@@ -4,6 +4,8 @@
 
 Восемь таблиц предметной модели, CRUD, токенная авторизация, вложенные ответы 1:N и M:N, четыре аналитических запроса. Подробное описание: `docs/`, схема: `docs/assets/schema.png` (4800 × 2700, 300 dpi).
 
+Swagger UI: http://127.0.0.1:8003/api/docs/; схема OpenAPI: http://127.0.0.1:8003/api/schema/. В Swagger нажмите **Authorize** и укажите `Token <auth_token>`, полученный через вход Djoser.
+
 ## Быстрый запуск через Docker
 
 В терминале перейдите в эту папку и выполните:
@@ -137,7 +139,7 @@ docker compose exec web python practice_3_1/manage.py test registry
 docker compose exec warriors python practice_3_2/manage.py test warriors
 ```
 
-Всего 33 теста: 20 основного API, 3 ORM-практики, 10 API воинов. Линтеры и `make check` охватывают все три проекта. При локальной разработке API воинов запускается отдельно: `python ../../../practical_works/Ulanova_Elizaveta/simple_drf_project/practice_3_2/manage.py runserver 127.0.0.1:8005`.
+Всего 37 тестов: 24 основного API, 3 ORM-практики, 10 API воинов. Линтеры и `make check` охватывают все три проекта. При локальной разработке API воинов запускается отдельно: `python ../../../practical_works/Ulanova_Elizaveta/simple_drf_project/practice_3_2/manage.py runserver 127.0.0.1:8005`.
 
 Файлы практик размещены по пути сдачи: `students/k3341/practical_works/Ulanova_Elizaveta/simple_drf_project/`. Внутри находятся `practice_3_1` и `practice_3_2`. Docker получает их через дополнительный контекст сборки; команды внутри контейнеров сохраняются. Для сборки нужны обе папки репозитория: лабораторная и практические работы.
 

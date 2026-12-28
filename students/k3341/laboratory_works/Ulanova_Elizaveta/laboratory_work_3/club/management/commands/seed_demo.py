@@ -38,14 +38,37 @@ class Command(BaseCommand):
                 "min_age": 7,
             },
         )
+        chess, _ = BoardGame.objects.get_or_create(
+            title="Шахматы",
+            defaults={
+                "description": "Классическая стратегическая игра для двух игроков.",
+                "min_players": 2,
+                "max_players": 2,
+                "duration_minutes": 60,
+                "min_age": 6,
+            },
+        )
         venue, _ = Venue.objects.get_or_create(
             name="Клуб «Свой ход»",
             defaults={"address": "Санкт-Петербург, Учебная улица, 10", "capacity": 30},
+        )
+        Meeting.objects.get_or_create(
+            title="Шахматный вечер — демо",
+            organizer=players[0],
+            defaults={
+                "approval_status": "approved",
+                "game": chess,
+                "venue": venue,
+                "starts_at": timezone.now() + timedelta(days=7),
+                "capacity": 2,
+                "description": "Встреча для дружеской партии в шахматы.",
+            },
         )
         meeting, _ = Meeting.objects.get_or_create(
             title="Вечер Каркассона — демо",
             organizer=players[0],
             defaults={
+                "approval_status": "approved",
                 "game": game,
                 "venue": venue,
                 "starts_at": timezone.now() + timedelta(days=2),
@@ -58,6 +81,7 @@ class Command(BaseCommand):
             title="Каркассон: завершённая встреча — демо",
             organizer=players[0],
             defaults={
+                "approval_status": "approved",
                 "game": game,
                 "venue": venue,
                 "starts_at": timezone.now() - timedelta(days=1),

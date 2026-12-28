@@ -1,6 +1,7 @@
 from django.db import connection, transaction
 from django.db.models import Count, F, FloatField, Q, Value
 from django.db.models.functions import Cast, NullIf
+from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import permissions, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -65,7 +66,6 @@ class GameViewSet(BaseViewSet):
     permission_classes = [CatalogPermission]
 
     def perform_update(self, serializer):
-        # Ограничения уже созданных партий не должны изменяться задним числом.
         game = serializer.instance
         if GameRound.objects.filter(meeting__game=game).exists():
             old = BoardGame.objects.get(pk=game.pk)
@@ -88,6 +88,13 @@ class PlayerViewSet(BaseViewSet):
     serializer_class = PlayerSerializer
 
     def get_serializer_class(self):
+        if (
+            self.action == "retrieve"
+            and self.request.user.is_authenticated
+            and hasattr(self.request.user, "player")
+            and str(self.request.user.player.pk) == str(self.kwargs.get("pk"))
+        ):
+            return PlayerSerializer
         if self.action in ["list", "retrieve"]:
             return PublicPlayerSerializer
         return PlayerSerializer
@@ -111,6 +118,8 @@ class MeetingViewSet(BaseViewSet):
 
     def get_queryset(self):
         qs = super().get_queryset()
+        if not self.request.user.is_staff:
+            qs = qs.filter(Q(approval_status="approved") | Q(organizer__user=self.request.user))
         for field in ["game", "venue", "status"]:
             value = self.request.query_params.get(field)
             if value:
@@ -135,9 +144,9 @@ class MeetingViewSet(BaseViewSet):
             require_organizer(self.request.user, obj)
         return obj
 
-    @action(detail=True, methods=["get"])
+    @extend_schema(responses=PublicPlayerSerializer(many=True))
+    @action(detail=True, methods=["get"], pagination_class=None)
     def participants(self, request, pk=None):
-        # M:N через through; отменённые записи исключаем из текущего состава.
         meeting = self.get_object()
         qs = (
             Player.objects.filter(
@@ -220,58 +229,196 @@ class ResultViewSet(BaseViewSet):
 
 
 class AnalyticsView(APIView):
+    permission_classes = [permissions.IsAdminUser]
+
+    @extend_schema(
+        responses=inline_serializer(
+            name="Analytics",
+            fields={
+                "popular_games": inline_serializer(
+                    name="PopularGame",
+                    fields={
+                        "id": serializers.IntegerField(),
+                        "title": serializers.CharField(),
+                        "registrations": serializers.IntegerField(),
+                    },
+                    many=True,
+                ),
+                "meeting_occupancy": inline_serializer(
+                    name="MeetingOccupancy",
+                    fields={
+                        "id": serializers.IntegerField(),
+                        "title": serializers.CharField(),
+                        "capacity": serializers.IntegerField(),
+                        "registered": serializers.IntegerField(),
+                        "occupancy_percent": serializers.FloatField(),
+                    },
+                    many=True,
+                ),
+                "player_attendance": inline_serializer(
+                    name="PlayerAttendance",
+                    fields={
+                        "id": serializers.IntegerField(),
+                        "user__username": serializers.CharField(),
+                        "attended": serializers.IntegerField(),
+                        "absent": serializers.IntegerField(),
+                        "attendance_percent": serializers.FloatField(allow_null=True),
+                    },
+                    many=True,
+                ),
+                "leaderboard": inline_serializer(
+                    name="LeaderboardEntry",
+                    fields={
+                        "id": serializers.IntegerField(),
+                        "user__username": serializers.CharField(),
+                        "wins": serializers.IntegerField(),
+                    },
+                    many=True,
+                ),
+            },
+        )
+    )
     def get(self, request):
-        popular = (
-            BoardGame.objects.annotate(
-                registrations=Count(
-                    "meetings__participations",
-                    filter=~Q(meetings__participations__status="cancelled"),
-                    distinct=True,
-                )
+        return Response({key: list(query()) for key, query in ANALYTICS_QUERIES.items()})
+
+
+def popular_games():
+    return (
+        BoardGame.objects.annotate(
+            registrations=Count(
+                "meetings__participations",
+                filter=~Q(meetings__participations__status="cancelled"),
+                distinct=True,
             )
-            .order_by("-registrations", "id")
-            .values("id", "title", "registrations")
         )
-        occupancy = (
-            Meeting.objects.annotate(
-                registered=Count("participations", filter=~Q(participations__status="cancelled"))
+        .order_by("-registrations", "id")
+        .values("id", "title", "registrations")
+    )
+
+
+def meeting_occupancy():
+    return (
+        Meeting.objects.annotate(
+            registered=Count("participations", filter=~Q(participations__status="cancelled"))
+        )
+        .annotate(occupancy_percent=100.0 * Cast(F("registered"), FloatField()) / F("capacity"))
+        .order_by("id")
+        .values("id", "title", "capacity", "registered", "occupancy_percent")
+    )
+
+
+def player_attendance():
+    return (
+        Player.objects.annotate(
+            attended=Count("participations", filter=Q(participations__status="attended")),
+            absent=Count("participations", filter=Q(participations__status="absent")),
+        )
+        .annotate(
+            attendance_percent=100.0
+            * Cast(F("attended"), FloatField())
+            / NullIf(F("attended") + F("absent"), Value(0))
+        )
+        .order_by("id")
+        .values("id", "user__username", "attended", "absent", "attendance_percent")
+    )
+
+
+def leaderboard():
+    return (
+        Player.objects.annotate(
+            wins=Count(
+                "participations__results",
+                filter=Q(
+                    participations__results__place=1,
+                    participations__results__status="finished",
+                    participations__results__round__status="completed",
+                ),
             )
-            .annotate(occupancy_percent=100.0 * Cast(F("registered"), FloatField()) / F("capacity"))
-            .order_by("id")
-            .values("id", "title", "capacity", "registered", "occupancy_percent")
         )
-        attendance = (
-            Player.objects.annotate(
-                attended=Count("participations", filter=Q(participations__status="attended")),
-                absent=Count("participations", filter=Q(participations__status="absent")),
-            )
-            .annotate(
-                attendance_percent=100.0
-                * Cast(F("attended"), FloatField())
-                / NullIf(F("attended") + F("absent"), Value(0))
-            )
-            .order_by("id")
-            .values("id", "user__username", "attended", "absent", "attendance_percent")
-        )
-        leaders = (
-            Player.objects.annotate(
-                wins=Count(
-                    "participations__results",
-                    filter=Q(
-                        participations__results__place=1,
-                        participations__results__status="finished",
-                        participations__results__round__status="completed",
-                    ),
-                )
-            )
-            .order_by("-wins", "id")
-            .values("id", "user__username", "wins")
-        )
-        return Response(
-            {
-                "popular_games": list(popular),
-                "meeting_occupancy": list(occupancy),
-                "player_attendance": list(attendance),
-                "leaderboard": list(leaders),
-            }
-        )
+        .order_by("-wins", "id")
+        .values("id", "user__username", "wins")
+    )
+
+
+ANALYTICS_QUERIES = {
+    "popular_games": popular_games,
+    "meeting_occupancy": meeting_occupancy,
+    "player_attendance": player_attendance,
+    "leaderboard": leaderboard,
+}
+
+
+class PopularGamesView(APIView):
+    @extend_schema(
+        summary="Популярность игр",
+        responses=inline_serializer(
+            name="PopularGameResponse",
+            fields={
+                "id": serializers.IntegerField(),
+                "title": serializers.CharField(),
+                "registrations": serializers.IntegerField(),
+            },
+            many=True,
+        ),
+    )
+    def get(self, request):
+        return Response(list(popular_games()))
+
+
+class MeetingOccupancyView(APIView):
+    permission_classes = [permissions.IsAdminUser]
+
+    @extend_schema(
+        summary="Заполненность встреч",
+        responses=inline_serializer(
+            name="MeetingOccupancyResponse",
+            fields={
+                "id": serializers.IntegerField(),
+                "title": serializers.CharField(),
+                "capacity": serializers.IntegerField(),
+                "registered": serializers.IntegerField(),
+                "occupancy_percent": serializers.FloatField(),
+            },
+            many=True,
+        ),
+    )
+    def get(self, request):
+        return Response(list(meeting_occupancy()))
+
+
+class PlayerAttendanceView(APIView):
+    permission_classes = [permissions.IsAdminUser]
+
+    @extend_schema(
+        summary="Посещаемость игроков",
+        responses=inline_serializer(
+            name="PlayerAttendanceResponse",
+            fields={
+                "id": serializers.IntegerField(),
+                "user__username": serializers.CharField(),
+                "attended": serializers.IntegerField(),
+                "absent": serializers.IntegerField(),
+                "attendance_percent": serializers.FloatField(allow_null=True),
+            },
+            many=True,
+        ),
+    )
+    def get(self, request):
+        return Response(list(player_attendance()))
+
+
+class LeaderboardView(APIView):
+    @extend_schema(
+        summary="Рейтинг побед игроков",
+        responses=inline_serializer(
+            name="LeaderboardEntryResponse",
+            fields={
+                "id": serializers.IntegerField(),
+                "user__username": serializers.CharField(),
+                "wins": serializers.IntegerField(),
+            },
+            many=True,
+        ),
+    )
+    def get(self, request):
+        return Response(list(leaderboard()))

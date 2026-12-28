@@ -1,9 +1,17 @@
 from copy import copy
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils import timezone
+from djoser.serializers import UserSerializer as DjoserUserSerializer
 from rest_framework import serializers
 
 from .models import BoardGame, GameRound, Meeting, Participation, Player, RoundResult, Venue
+
+
+class CurrentUserSerializer(DjoserUserSerializer):
+    class Meta(DjoserUserSerializer.Meta):
+        fields = (*DjoserUserSerializer.Meta.fields, "is_staff")
+        read_only_fields = ("is_staff",)
 
 
 class CleanModelSerializer(serializers.ModelSerializer):
@@ -26,10 +34,73 @@ class CleanModelSerializer(serializers.ModelSerializer):
                     raise serializers.ValidationError(
                         {field.removesuffix("_id"): "Связь нельзя изменить; создайте новую запись."}
                     )
+        if (
+            isinstance(obj, GameRound)
+            and not self.instance
+            and obj.meeting_id
+            and obj.meeting.status in ["completed", "cancelled"]
+        ):
+            raise serializers.ValidationError(
+                "Нельзя добавить партию к завершённой или отменённой встрече."
+            )
+        if (
+            isinstance(obj, GameRound)
+            and obj.meeting_id
+            and obj.meeting.approval_status != "approved"
+        ):
+            raise serializers.ValidationError("Партии доступны только для подтверждённой встречи.")
+        if isinstance(obj, GameRound) and obj.meeting_id and obj.status in ["active", "completed"]:
+            old_status = self.instance.status if self.instance else None
+            if old_status not in ["active", "completed"]:
+                meeting = obj.meeting
+                if meeting.status in ["completed", "cancelled"]:
+                    raise serializers.ValidationError(
+                        {"status": "Нельзя начать партию завершённой или отменённой встречи."}
+                    )
+                if timezone.now() < meeting.starts_at:
+                    raise serializers.ValidationError(
+                        {"status": "Партия может начаться не раньше времени встречи."}
+                    )
+                if obj.started_at and obj.started_at < meeting.starts_at:
+                    raise serializers.ValidationError(
+                        {"started_at": "Начало партии не может быть раньше начала встречи."}
+                    )
+                participants = meeting.participations.filter(
+                    status__in=["registered", "attended"]
+                ).count()
+                if participants < meeting.game.min_players:
+                    raise serializers.ValidationError(
+                        {
+                            "status": f"Для начала партии нужно минимум {meeting.game.min_players} записанных участников."
+                        }
+                    )
+        if isinstance(obj, RoundResult) and not self.instance and obj.round_id:
+            meeting = obj.round.meeting
+            participants = meeting.participations.filter(
+                status__in=["registered", "attended"]
+            ).count()
+            if participants < meeting.game.min_players:
+                raise serializers.ValidationError(
+                    f"Для добавления результата нужно минимум {meeting.game.min_players} записанных участников."
+                )
         if isinstance(obj, RoundResult) and obj.round.status in ["completed", "cancelled"]:
             raise serializers.ValidationError(
                 "Сначала переведите партию в статус active или planned."
             )
+        if (
+            isinstance(obj, Participation)
+            and obj.meeting_id
+            and obj.meeting.starts_at <= timezone.now()
+        ):
+            previous_status = self.instance.status if self.instance else None
+            if previous_status is None or (
+                previous_status == "cancelled" and obj.status == "registered"
+            ):
+                raise serializers.ValidationError(
+                    "Запись закрыта: время начала встречи уже прошло."
+                )
+        if isinstance(obj, Participation) and obj.meeting.approval_status != "approved":
+            raise serializers.ValidationError("Запись доступна только после подтверждения встречи.")
         if isinstance(obj, Participation) and obj.meeting.status != "planned":
             old = Participation.objects.filter(pk=obj.pk).first()
             if not old or (old.status == "cancelled" and obj.status != "cancelled"):
@@ -64,6 +135,18 @@ class GameSerializer(CleanModelSerializer):
         model = BoardGame
         fields = "__all__"
 
+    def validate(self, attrs):
+        if self.instance:
+            minimum = attrs.get("min_players", self.instance.min_players)
+            maximum = attrs.get("max_players", self.instance.max_players)
+            if self.instance.meetings.exclude(
+                capacity__gte=minimum, capacity__lte=maximum
+            ).exists():
+                raise serializers.ValidationError(
+                    "Лимиты игры не должны исключать вместимость существующих встреч."
+                )
+        return super().validate(attrs)
+
 
 class VenueSerializer(CleanModelSerializer):
     class Meta:
@@ -79,11 +162,73 @@ class MeetingSerializer(CleanModelSerializer):
         exclude = ["players"]
 
     def validate(self, attrs):
+        request = self.context["request"]
+        starts_at = attrs.get("starts_at")
+        if (
+            starts_at
+            and (not self.instance or starts_at != self.instance.starts_at)
+            and starts_at <= timezone.now()
+        ):
+            raise serializers.ValidationError(
+                {"starts_at": "Дата и время встречи должны быть в будущем."}
+            )
+        if (
+            self.instance
+            and attrs.get("approval_status") == "approved"
+            and self.instance.starts_at <= timezone.now()
+        ):
+            raise serializers.ValidationError(
+                {
+                    "starts_at": "Нельзя подтвердить заявку на прошедшее время. Создайте новую заявку."
+                }
+            )
         if not self.instance:
+            if "approval_status" in attrs or attrs.get("status", "planned") != "planned":
+                raise serializers.ValidationError(
+                    "Новая встреча создаётся как заявка на рассмотрение."
+                )
             try:
-                attrs["organizer"] = self.context["request"].user.player
+                attrs["organizer"] = request.user.player
             except Player.DoesNotExist as exc:
                 raise serializers.ValidationError("Сначала создайте профиль игрока.") from exc
+        else:
+            current = self.instance
+            if "approval_status" in attrs:
+                if not request.user.is_staff:
+                    raise serializers.ValidationError(
+                        {"approval_status": "Заявки рассматривает администратор."}
+                    )
+                if current.approval_status != "pending" or attrs["approval_status"] not in [
+                    "approved",
+                    "rejected",
+                ]:
+                    raise serializers.ValidationError(
+                        {
+                            "approval_status": "Можно подтвердить или отклонить только заявку на рассмотрении."
+                        }
+                    )
+                if len(attrs) != 1:
+                    raise serializers.ValidationError(
+                        "Рассмотрение заявки выполняется отдельно от изменения встречи."
+                    )
+            if (
+                current.approval_status != "approved"
+                and attrs.get("status", current.status) != "planned"
+            ):
+                raise serializers.ValidationError(
+                    {"status": "Сначала дождитесь подтверждения встречи."}
+                )
+            if current.approval_status == "approved" and any(
+                key in attrs and attrs[key] != getattr(current, key)
+                for key in ["game", "venue", "starts_at", "capacity"]
+            ):
+                raise serializers.ValidationError(
+                    "Площадку, игру, время и вместимость подтверждённой встречи менять нельзя. Создайте новую заявку."
+                )
+            if current.approval_status == "rejected" and attrs:
+                raise serializers.ValidationError(
+                    "Отклонённую заявку нельзя изменить; создайте новую."
+                )
         return super().validate(attrs)
 
 

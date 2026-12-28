@@ -17,10 +17,14 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "rest_framework.authtoken",
+    "corsheaders",
+    "drf_spectacular",
+    "drf_spectacular_sidecar",
     "djoser",
     "club",
 ]
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -28,6 +32,12 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+CORS_ALLOWED_ORIGINS = [
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+    "http://127.0.0.1:5183",
+    "http://localhost:5183",
 ]
 ROOT_URLCONF = "config.urls"
 TEMPLATES = [
@@ -68,6 +78,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.TokenAuthentication",
         "rest_framework.authentication.SessionAuthentication",
@@ -77,5 +88,21 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 25,
     "EXCEPTION_HANDLER": "club.exceptions.exception_handler",
 }
-# Булевы параметры Djoser: требовать повтор пароля и скрывать список пользователей.
-DJOSER = dict(USER_CREATE_PASSWORD_RETYPE=True, HIDE_USERS=True)
+SPECTACULAR_SETTINGS = {
+    "TITLE": "API клуба настольных игр",
+    "DESCRIPTION": "API лабораторной работы № 3. Для доступа используйте токен Djoser.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "ENUM_NAME_OVERRIDES": {
+        "EventStatusEnum": "club.schema.EVENT_STATUSES",
+        "ParticipationStatusEnum": "club.schema.PARTICIPATION_STATUSES",
+        "ResultStatusEnum": "club.schema.RESULT_STATUSES",
+    },
+}
+DJOSER = dict(
+    USER_CREATE_PASSWORD_RETYPE=True,
+    HIDE_USERS=True,
+    SERIALIZERS={"current_user": "club.serializers.CurrentUserSerializer"},
+)
