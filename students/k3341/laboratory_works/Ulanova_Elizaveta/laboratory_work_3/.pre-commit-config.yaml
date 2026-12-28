@@ -1,0 +1,27 @@
+repos:
+  - repo: local
+    hooks:
+      - id: lab3-ruff
+        name: Lab 3 — Ruff
+        entry: ruff check
+        language: python
+        additional_dependencies: ["ruff>=0.14,<1"]
+        types: [python]
+        files: ^students/k3341/(laboratory_works/Ulanova_Elizaveta/laboratory_work_3|practical_works/Ulanova_Elizaveta/simple_drf_project)/
+        exclude: /migrations/
+      - id: lab3-ruff-format
+        name: Lab 3 — Ruff format
+        entry: ruff format --check
+        language: python
+        additional_dependencies: ["ruff>=0.14,<1"]
+        types: [python]
+        files: ^students/k3341/(laboratory_works/Ulanova_Elizaveta/laboratory_work_3|practical_works/Ulanova_Elizaveta/simple_drf_project)/
+        exclude: /migrations/
+      - id: lab3-bandit
+        name: Lab 3 — Bandit
+        entry: bandit
+        language: python
+        additional_dependencies: ["bandit>=1.8,<2"]
+        types: [python]
+        files: ^students/k3341/(laboratory_works/Ulanova_Elizaveta/laboratory_work_3/(club|config)|practical_works/Ulanova_Elizaveta/simple_drf_project)/
+        exclude: /migrations/|/tests\.py$

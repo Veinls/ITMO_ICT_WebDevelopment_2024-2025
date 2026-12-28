@@ -1,0 +1,353 @@
+{
+  "created_owners": [
+    {
+      "id": 1,
+      "first_name": "Олег",
+      "last_name": "Иванов"
+    },
+    {
+      "id": 2,
+      "first_name": "Анна",
+      "last_name": "Петрова"
+    },
+    {
+      "id": 3,
+      "first_name": "Иван",
+      "last_name": "Сидоров"
+    },
+    {
+      "id": 4,
+      "first_name": "Мария",
+      "last_name": "Смирнова"
+    },
+    {
+      "id": 5,
+      "first_name": "Олег",
+      "last_name": "Волков"
+    },
+    {
+      "id": 6,
+      "first_name": "Елена",
+      "last_name": "Орлова"
+    },
+    {
+      "id": 7,
+      "first_name": "Павел",
+      "last_name": "Морозов"
+    }
+  ],
+  "created_cars": [
+    {
+      "id": 1,
+      "brand": "Toyota",
+      "model": "Camry",
+      "color": "красный"
+    },
+    {
+      "id": 2,
+      "brand": "Toyota",
+      "model": "Corolla",
+      "color": "синий"
+    },
+    {
+      "id": 3,
+      "brand": "Lada",
+      "model": "Vesta",
+      "color": "красный"
+    },
+    {
+      "id": 4,
+      "brand": "Kia",
+      "model": "Rio",
+      "color": "белый"
+    },
+    {
+      "id": 5,
+      "brand": "Honda",
+      "model": "Civic",
+      "color": "чёрный"
+    },
+    {
+      "id": 6,
+      "brand": "Lada",
+      "model": "Granta",
+      "color": "серый"
+    }
+  ],
+  "licences": [
+    {
+      "owner_id": 1,
+      "number": "P310000001",
+      "issue_date": "2005-03-15"
+    },
+    {
+      "owner_id": 2,
+      "number": "P310000002",
+      "issue_date": "2006-03-15"
+    },
+    {
+      "owner_id": 3,
+      "number": "P310000003",
+      "issue_date": "2007-03-15"
+    },
+    {
+      "owner_id": 4,
+      "number": "P310000004",
+      "issue_date": "2008-03-15"
+    },
+    {
+      "owner_id": 5,
+      "number": "P310000005",
+      "issue_date": "2009-03-15"
+    },
+    {
+      "owner_id": 6,
+      "number": "P310000006",
+      "issue_date": "2010-03-15"
+    },
+    {
+      "owner_id": 7,
+      "number": "P310000007",
+      "issue_date": "2011-03-15"
+    }
+  ],
+  "ownerships": [
+    {
+      "owner_id": 1,
+      "car_id": 1,
+      "start_date": "2010-01-01",
+      "end_date": "2011-01-01"
+    },
+    {
+      "owner_id": 1,
+      "car_id": 2,
+      "start_date": "2010-01-01",
+      "end_date": "2011-01-01"
+    },
+    {
+      "owner_id": 2,
+      "car_id": 2,
+      "start_date": "2012-01-01",
+      "end_date": "2013-01-01"
+    },
+    {
+      "owner_id": 3,
+      "car_id": 3,
+      "start_date": "2014-01-01",
+      "end_date": "2015-01-01"
+    },
+    {
+      "owner_id": 3,
+      "car_id": 4,
+      "start_date": "2014-01-01",
+      "end_date": "2015-01-01"
+    },
+    {
+      "owner_id": 4,
+      "car_id": 4,
+      "start_date": "2016-01-01",
+      "end_date": "2017-01-01"
+    },
+    {
+      "owner_id": 5,
+      "car_id": 5,
+      "start_date": "2018-01-01",
+      "end_date": "2019-01-01"
+    },
+    {
+      "owner_id": 6,
+      "car_id": 6,
+      "start_date": "2020-01-01",
+      "end_date": "2021-01-01"
+    },
+    {
+      "owner_id": 7,
+      "car_id": 1,
+      "start_date": "2022-01-01",
+      "end_date": "2023-01-01"
+    },
+    {
+      "owner_id": 7,
+      "car_id": 3,
+      "start_date": "2022-01-01",
+      "end_date": "2023-01-01"
+    },
+    {
+      "owner_id": 7,
+      "car_id": 6,
+      "start_date": "2022-01-01",
+      "end_date": "2023-01-01"
+    }
+  ],
+  "filters": {
+    "1_toyota": [
+      {
+        "id": 1,
+        "brand": "Toyota",
+        "model": "Camry"
+      },
+      {
+        "id": 2,
+        "brand": "Toyota",
+        "model": "Corolla"
+      }
+    ],
+    "2_oleg": [
+      {
+        "id": 1,
+        "first_name": "Олег",
+        "last_name": "Иванов"
+      },
+      {
+        "id": 5,
+        "first_name": "Олег",
+        "last_name": "Волков"
+      }
+    ],
+    "3_licence_by_owner_id": {
+      "owner_id": 7,
+      "licence_id": 7,
+      "number": "P310000007",
+      "issue_date": "2011-03-15"
+    },
+    "4_red_car_owners": [
+      {
+        "id": 1,
+        "first_name": "Олег",
+        "last_name": "Иванов"
+      },
+      {
+        "id": 3,
+        "first_name": "Иван",
+        "last_name": "Сидоров"
+      },
+      {
+        "id": 7,
+        "first_name": "Павел",
+        "last_name": "Морозов"
+      }
+    ],
+    "5_ownership_started_2010": [
+      {
+        "id": 1,
+        "first_name": "Олег",
+        "last_name": "Иванов"
+      }
+    ]
+  },
+  "aggregates": {
+    "1_oldest_licence": {
+      "oldest_issue_date": "2005-03-15"
+    },
+    "2_latest_camry_ownership": {
+      "latest_start": "2022-01-01",
+      "latest_end": "2023-01-01"
+    },
+    "3_car_count_per_owner": [
+      {
+        "id": 1,
+        "first_name": "Олег",
+        "last_name": "Иванов",
+        "car_count": 2
+      },
+      {
+        "id": 2,
+        "first_name": "Анна",
+        "last_name": "Петрова",
+        "car_count": 1
+      },
+      {
+        "id": 3,
+        "first_name": "Иван",
+        "last_name": "Сидоров",
+        "car_count": 2
+      },
+      {
+        "id": 4,
+        "first_name": "Мария",
+        "last_name": "Смирнова",
+        "car_count": 1
+      },
+      {
+        "id": 5,
+        "first_name": "Олег",
+        "last_name": "Волков",
+        "car_count": 1
+      },
+      {
+        "id": 6,
+        "first_name": "Елена",
+        "last_name": "Орлова",
+        "car_count": 1
+      },
+      {
+        "id": 7,
+        "first_name": "Павел",
+        "last_name": "Морозов",
+        "car_count": 3
+      }
+    ],
+    "4_car_count_per_brand": [
+      {
+        "brand": "Honda",
+        "car_count": 1
+      },
+      {
+        "brand": "Kia",
+        "car_count": 1
+      },
+      {
+        "brand": "Lada",
+        "car_count": 2
+      },
+      {
+        "brand": "Toyota",
+        "car_count": 2
+      }
+    ],
+    "5_owners_by_licence_date": [
+      {
+        "id": 1,
+        "first_name": "Олег",
+        "last_name": "Иванов",
+        "first_issue_date": "2005-03-15"
+      },
+      {
+        "id": 2,
+        "first_name": "Анна",
+        "last_name": "Петрова",
+        "first_issue_date": "2006-03-15"
+      },
+      {
+        "id": 3,
+        "first_name": "Иван",
+        "last_name": "Сидоров",
+        "first_issue_date": "2007-03-15"
+      },
+      {
+        "id": 4,
+        "first_name": "Мария",
+        "last_name": "Смирнова",
+        "first_issue_date": "2008-03-15"
+      },
+      {
+        "id": 5,
+        "first_name": "Олег",
+        "last_name": "Волков",
+        "first_issue_date": "2009-03-15"
+      },
+      {
+        "id": 6,
+        "first_name": "Елена",
+        "last_name": "Орлова",
+        "first_issue_date": "2010-03-15"
+      },
+      {
+        "id": 7,
+        "first_name": "Павел",
+        "last_name": "Морозов",
+        "first_issue_date": "2011-03-15"
+      }
+    ]
+  }
+}

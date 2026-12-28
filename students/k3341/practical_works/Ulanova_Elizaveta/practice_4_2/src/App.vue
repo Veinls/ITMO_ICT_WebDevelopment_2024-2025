@@ -1,0 +1,2 @@
+<template><v-app><v-main><div class="wrap"><nav><router-link to="/hi">Первый компонент</router-link><router-link to="/warriors">Воины</router-link></nav><router-view /></div></v-main></v-app></template>
+<style>body{font-family:Arial,sans-serif}.wrap{max-width:900px;margin:40px auto;padding:24px}nav{display:flex;gap:24px;margin-bottom:40px}a{color:#315c42}h1{font-size:38px;margin-bottom:20px}h2{font-size:22px;margin-bottom:18px}.warrior{background:#f2f6f0;margin:12px 0;padding:16px;border-radius:4px}.error{color:#a22}</style>
