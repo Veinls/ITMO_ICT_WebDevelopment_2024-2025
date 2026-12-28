@@ -1,12 +1,17 @@
 site_name: Веб-программирование — Уланова Елизавета, K3341
-site_description: Отчёты по лабораторным работам 1, 2 и 3
+site_description: Отчёты по лабораторным работам 1–4
 site_url: !ENV [DOCS_SITE_URL, "https://veinls.github.io/ITMO_ICT_WebDevelopment_2024-2025/"]
-repo_url: https://github.com/Veinls/ITMO_ICT_WebDevelopment_2024-2025/tree/lab3
+repo_url: https://github.com/Veinls/ITMO_ICT_WebDevelopment_2024-2025
 edit_uri: ""
 docs_dir: reports
 site_dir: site
 hooks:
-  - docs_hooks.py
+  - docs_sources.py
+watch:
+  - laboratory_work_1/docs
+  - laboratory_work_2/docs
+  - laboratory_work_3/docs
+  - laboratory_work_4/docs
 theme:
   name: material
   language: ru
@@ -21,6 +26,11 @@ nav:
       - Модель данных: lab3/model.md
       - Эндпоинты API: lab3/api.md
       - Реализация: lab3/implementation.md
+  - ЛР4. Vue.js:
+      - Отчёт: lab4/index.md
+      - Практика 4.1: lab4/practice41.md
+      - Практика 4.2: lab4/practice42.md
+      - Практика 4.3: lab4/practice43.md
 markdown_extensions:
   - tables
   - fenced_code
